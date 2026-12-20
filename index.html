@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b1d2a">
+<meta name="description" content="Registre suas leituras bíblicas diárias e as mensagens dos cultos. Seus dados ficam só no seu aparelho.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diário bíblico">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Diário bíblico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140c0e);--ink:light-dark(#21161a,#f3eaec);--mute:light-dark(#6d5f63,#b9a9ad);
+--wine:light-dark(#6b1d2a,#4a1420);--wine2:light-dark(#8a2a3b,#7a2a3a);--sand:light-dark(#f6eeec,#21161a);
+--line:light-dark(#e6d9d6,#3a2a2e);--teal:light-dark(#0d7472,#3cc2bd);--card:light-dark(#ffffff,#1b1215);--onw:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.1;margin:0}
+header{background:var(--wine);color:var(--onw);padding-top:env(safe-area-inset-top)}
+.wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-top:22px;padding-bottom:14px}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{margin:4px 0 0;opacity:.85}
+.streak{display:flex;gap:18px}
+.streak div{text-align:right}.streak b{display:block;font:700 30px/1 Literata,serif}.streak span{font-size:13px;opacity:.85}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:var(--onw);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--wine2);opacity:1}
+:root[data-theme=dark] nav a.on{color:#f0b8c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav a.on{color:#f0b8c2}}
+main{padding:24px 0 60px}
+section.view{display:none}section.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.form{background:var(--sand);border:0}
+.card h2{font-size:24px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.pri{background:var(--wine2);border-color:var(--wine2);color:#fff}
+button.link{border:0;background:none;color:var(--teal);padding:0 8px}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>*{flex:1 1 140px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.prow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.prow button{padding:0}
+@media(max-width:520px){.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.prow select{grid-column:1/-1}.prow .pv{grid-column:1/3}}
+.phead{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) 44px;gap:8px;font-size:13px;color:var(--mute)}
+@media(max-width:520px){.phead{display:none}}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.item .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}
+.item h3{font-size:19px;margin:4px 0}
+.item p{margin:6px 0 0;white-space:pre-wrap}
+.item .ops{display:flex;gap:4px;margin-top:8px}
+.tag{display:inline-block;background:var(--sand);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+.tag.own{background:var(--teal);color:#fff}
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lhead h2{font-size:24px}
+.lhead input,.lhead select{width:auto;flex:1 1 160px;max-width:260px}
+.empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+/* reports */
+.rbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.rbar .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rbar .seg button{border:0;border-radius:0}
+.rbar .seg button.on{background:var(--wine2);color:#fff}
+.rbar h2{font-size:clamp(26px,4vw,38px);flex:1 1 200px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:28px}
+.kpis div{padding:14px 12px;border-right:1px solid var(--line)}
+.kpis b{display:block;font:700 34px/1.1 Literata,serif}
+.kpis span{font-size:14px;color:var(--mute)}
+.kpis div.hi{background:var(--wine);color:#fff}.kpis div.hi span{color:#f3d7dc}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;margin-bottom:24px}
+.rgrid h3{font-size:20px;margin-bottom:12px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;background:var(--wine2);border-radius:4px}
+.bar.t i{background:var(--teal)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.vbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:180px}
+.vbars div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;font-size:12px;color:var(--mute)}
+.vbars i{display:block;width:100%;background:var(--wine2);border-radius:4px 4px 0 0;min-height:2px}
+.vbars b{font-size:12px;color:var(--ink)}
+.split{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:8px 0}
+.split i{display:flex;align-items:center;padding:0 8px;color:#fff;font-size:13px;font-style:normal;font-weight:600;white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal span{font-size:12px;color:var(--mute);text-align:center}
+.cal div{aspect-ratio:1;border-radius:8px;background:var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+.cal div.x{background:none}
+.cal div small{font-size:11px;opacity:.9}
+.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;padding-bottom:6px}
+.heat i{border-radius:3px;background:var(--sand)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+.books div{border-radius:8px;padding:6px 2px;text-align:center;font-size:13px;font-weight:600;background:var(--sand);line-height:1.2}
+.books div small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.books button{border:0;border-radius:8px;padding:6px 2px;min-height:44px;font-size:13px;font-weight:600;background:var(--sand);line-height:1.2;color:inherit}
+.books button small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.books button.full{background:var(--teal);color:#fff}.books button.part{background:color-mix(in srgb,var(--teal) 40%,var(--sand))}
+#pCard{margin-top:28px}#pCard>p{margin:0 0 6px;color:var(--mute)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+dialog{border:0;border-radius:14px;padding:22px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.sync{font-size:13px;opacity:.85}
+#install{background:#fff;color:var(--wine);border:0;margin-top:10px}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.bk p{margin:0 0 12px}.warn{background:var(--sand);border-radius:10px;padding:12px 14px;font-size:15px}
+.danger{color:#b3261e;border-color:#b3261e}
+.steps{margin:0;padding-left:20px}.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div><h1>Diário bíblico</h1><p>Leituras diárias, mensagens dos cultos e relatórios <span class="sync" id="sync"></span></p><button id="install" hidden>Instalar app</button></div>
+  <div class="streak"><div><b id="kStreak">0</b><span>dias seguidos</span></div><div><b id="kYear">0</b><span>capítulos no ano</span></div><div><b id="kCov">0%</b><span>da Bíblia no ano</span></div></div>
+ </div>
+ <div class="wrap"><nav id="nav">
+  <a href="#leituras" data-v="leituras">Leituras</a>
+  <a href="#cultos" data-v="cultos">Cultos</a>
+  <a href="#igrejas" data-v="igrejas">Igrejas</a>
+  <a href="#relatorios" data-v="relatorios">Relatórios</a>
+  <a href="#dados" data-v="dados">Backup</a>
+ </nav></div>
+</header>
+
+<main class="wrap">
+<!-- LEITURAS -->
+<section class="view" id="v-leituras">
+ <div class="grid2">
+  <form class="card form" id="rForm">
+   <h2 id="rTitle">Registrar leitura</h2>
+   <label for="rDate">Data</label>
+   <input type="date" id="rDate" required>
+   <label>Textos lidos</label>
+   <div class="phead"><span>Livro</span><span>Cap.</span><span>Até cap.</span><span>Versículos</span><span></span></div>
+   <div id="rPass"></div>
+   <button type="button" class="sm" id="rAdd">+ Adicionar outro texto</button>
+   <label for="rObs">Observações</label>
+   <textarea id="rObs" placeholder="O que Deus falou com você nesta leitura?"></textarea>
+   <div class="actions"><button class="pri" type="submit" id="rSave">Salvar leitura</button><button type="button" id="rCancel" hidden>Cancelar edição</button></div>
+  </form>
+  <div>
+   <div class="lhead"><h2>Histórico</h2><input type="search" id="rSearch" placeholder="Buscar livro ou observação" aria-label="Buscar leituras"><select id="rMonth" aria-label="Filtrar por mês"></select></div>
+   <div class="list" id="rList"></div>
+  </div>
+ </div>
+ <div class="card" id="pCard">
+  <div class="lhead"><h2>Leituras anteriores ao app</h2><select id="pYear" aria-label="Ano das leituras anteriores"></select></div>
+  <p>Já tinha lido partes da Bíblia neste ano antes de começar a usar o app? Marque aqui para que a porcentagem lida e os livros completos fiquem corretos. Essas leituras entram no relatório anual, mas não no calendário, nos meses nem na sequência de dias.</p>
+  <label>Livros lidos por inteiro <span class="hint">· toque para marcar ou desmarcar</span></label>
+  <div class="books" id="pBooks"></div>
+  <div class="legend"><span><i style="background:var(--teal)"></i>marcado como lido inteiro</span><span><i style="background:color-mix(in srgb,var(--teal) 40%,var(--sand))"></i>partes marcadas</span></div>
+  <label style="margin-top:18px">Partes de livros (capítulos)</label>
+  <div class="phead"><span>Livro</span><span>Cap.</span><span>Até cap.</span><span>Versículos</span><span></span></div>
+  <div id="pPass"></div>
+  <div class="actions" style="margin-top:4px"><button type="button" class="sm" id="pAdd">+ Outra parte</button><button type="button" class="pri" id="pSave">Salvar partes</button></div>
+  <div class="list" id="pList" style="margin-top:14px"></div>
+ </div>
+</section>
+
+<!-- CULTOS -->
+<section class="view" id="v-cultos">
+ <div class="grid2">
+  <form class="card form" id="sForm">
+   <h2 id="sTitle">Registrar culto</h2>
+   <div class="row">
+    <div><label for="sDate">Data</label><input type="date" id="sDate" required></div>
+    <div><label for="sType">Tipo</label><select id="sType"></select></div>
+   </div>
+   <label for="sChurch">Igreja</label>
+   <select id="sChurch"></select>
+   <div id="sOtherBox" hidden>
+    <label for="sOther">Nome da igreja visitada</label>
+    <input id="sOther" placeholder="Ex.: Igreja Batista Central">
+   </div>
+   <label for="sPlace">Local</label>
+   <input id="sPlace" placeholder="Cidade, endereço ou evento">
+   <label for="sPreacher">Pregador(a)</label>
+   <input id="sPreacher" placeholder="Nome de quem ministrou">
+   <label for="sTheme">Tema da mensagem</label>
+   <input id="sTheme" required placeholder="Ex.: A graça que transforma">
+   <label>Texto bíblico</label>
+   <div class="phead"><span>Livro</span><span>Cap.</span><span>Até cap.</span><span>Versículos</span><span></span></div>
+   <div id="sPass"></div>
+   <button type="button" class="sm" id="sAdd">+ Adicionar outro texto</button>
+   <label for="sNotes">Anotações gerais</label>
+   <textarea id="sNotes" placeholder="Pontos principais, aplicações, frases marcantes"></textarea>
+   <div class="actions"><button class="pri" type="submit" id="sSave">Salvar culto</button><button type="button" id="sCancel" hidden>Cancelar edição</button></div>
+  </form>
+  <div>
+   <div class="lhead"><h2>Mensagens registradas</h2><input type="search" id="sSearch" placeholder="Buscar tema, pregador, igreja" aria-label="Buscar cultos"><select id="sMonth" aria-label="Filtrar por mês"></select></div>
+   <div class="list" id="sList"></div>
+  </div>
+ </div>
+</section>
+
+<!-- IGREJAS -->
+<section class="view" id="v-igrejas">
+ <div class="grid2">
+  <form class="card form" id="cForm">
+   <h2 id="cTitle">Cadastrar igreja</h2>
+   <label for="cName">Nome</label>
+   <input id="cName" required placeholder="Ex.: Igreja Presbiteriana do Centro">
+   <label for="cDenom">Denominação</label>
+   <input id="cDenom" placeholder="Opcional">
+   <label for="cCity">Endereço / cidade</label>
+   <input id="cCity" placeholder="Usado como local padrão dos cultos">
+   <label for="cPastor">Pastor(a)</label>
+   <input id="cPastor" placeholder="Opcional">
+   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="cMember" style="width:22px;min-height:22px"> Sou membro desta igreja</label>
+   <p class="hint">Apenas uma igreja fica marcada como sua. As demais servem para registrar cultos em outras igrejas.</p>
+   <div class="actions"><button class="pri" type="submit" id="cSave">Salvar igreja</button><button type="button" id="cCancel" hidden>Cancelar edição</button></div>
+  </form>
+  <div>
+   <div class="lhead"><h2>Igrejas</h2></div>
+   <div class="list" id="cList"></div>
+  </div>
+ </div>
+</section>
+
+<!-- RELATÓRIOS -->
+<section class="view" id="v-relatorios">
+ <div class="rbar">
+  <div class="seg"><button id="modeM" class="on">Mensal</button><button id="modeY">Anual</button></div>
+  <button id="prev" aria-label="Período anterior">‹</button>
+  <h2 id="rpTitle"></h2>
+  <button id="next" aria-label="Próximo período">›</button>
+  <button id="copyRep">Copiar resumo</button>
+ </div>
+ <div id="report"></div>
+</section>
+<!-- BACKUP -->
+<section class="view" id="v-dados">
+ <div class="bk">
+  <div class="card form">
+   <h2>Seus dados ficam neste aparelho</h2>
+   <p>Nada do que você registra é enviado para servidor algum: leituras, cultos e igrejas ficam guardados apenas no navegador deste celular ou computador.</p>
+   <p class="warn" id="bkWarn"></p>
+   <p>Por isso, faça backups de vez em quando. O arquivo de backup também serve para passar seus dados para outro aparelho.</p>
+   <div class="actions"><button class="pri" id="bkExport">Baixar backup</button><button id="bkShare" hidden>Enviar backup…</button></div>
+   <p class="hint" id="bkInfo"></p>
+  </div>
+  <div class="card">
+   <h2>Restaurar backup</h2>
+   <p>Escolha um arquivo de backup do Diário bíblico (.json).</p>
+   <label for="bkFile">Arquivo</label>
+   <input type="file" id="bkFile" accept=".json,application/json">
+   <label for="bkMode">Como restaurar</label>
+   <select id="bkMode"><option value="merge">Juntar com os dados atuais</option><option value="replace">Substituir tudo pelos dados do arquivo</option></select>
+   <div class="actions"><button class="pri" id="bkImport">Restaurar</button></div>
+   <h2 style="margin-top:28px;font-size:20px">Instalar no celular</h2>
+   <ol class="steps">
+    <li><b>Android (Chrome):</b> toque no botão “Instalar app” no topo, ou no menu ⋮ → “Instalar app”.</li>
+    <li><b>iPhone (Safari):</b> toque em Compartilhar → “Adicionar à Tela de Início”.</li>
+   </ol>
+   <h2 style="margin-top:28px;font-size:20px">Apagar dados</h2>
+   <p class="hint">Remove todas as leituras, cultos e igrejas deste aparelho.</p>
+   <button class="danger" id="bkWipe">Apagar todos os dados</button>
+  </div>
+ </div>
+</section>
+</main>
+
+<dialog id="dlg"><h3 id="dlgT" style="font-size:20px">Excluir?</h3><p id="dlgM"></p><div class="actions"><button class="pri" id="dlgOk">Excluir</button><button id="dlgNo">Cancelar</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ---------- Dados bíblicos ----------
+const BOOKS=[["Gênesis","Gn",50],["Êxodo","Êx",40],["Levítico","Lv",27],["Números","Nm",36],["Deuteronômio","Dt",34],["Josué","Js",24],["Juízes","Jz",21],["Rute","Rt",4],["1 Samuel","1Sm",31],["2 Samuel","2Sm",24],["1 Reis","1Rs",22],["2 Reis","2Rs",25],["1 Crônicas","1Cr",29],["2 Crônicas","2Cr",36],["Esdras","Ed",10],["Neemias","Ne",13],["Ester","Et",10],["Jó","Jó",42],["Salmos","Sl",150],["Provérbios","Pv",31],["Eclesiastes","Ec",12],["Cantares","Ct",8],["Isaías","Is",66],["Jeremias","Jr",52],["Lamentações","Lm",5],["Ezequiel","Ez",48],["Daniel","Dn",12],["Oseias","Os",14],["Joel","Jl",3],["Amós","Am",9],["Obadias","Ob",1],["Jonas","Jn",4],["Miqueias","Mq",7],["Naum","Na",3],["Habacuque","Hc",3],["Sofonias","Sf",3],["Ageu","Ag",2],["Zacarias","Zc",14],["Malaquias","Ml",4],["Mateus","Mt",28],["Marcos","Mc",16],["Lucas","Lc",24],["João","Jo",21],["Atos","At",28],["Romanos","Rm",16],["1 Coríntios","1Co",16],["2 Coríntios","2Co",13],["Gálatas","Gl",6],["Efésios","Ef",6],["Filipenses","Fp",4],["Colossenses","Cl",4],["1 Tessalonicenses","1Ts",5],["2 Tessalonicenses","2Ts",3],["1 Timóteo","1Tm",6],["2 Timóteo","2Tm",4],["Tito","Tt",3],["Filemom","Fm",1],["Hebreus","Hb",13],["Tiago","Tg",5],["1 Pedro","1Pe",5],["2 Pedro","2Pe",3],["1 João","1Jo",5],["2 João","2Jo",1],["3 João","3Jo",1],["Judas","Jd",1],["Apocalipse","Ap",22]];
+const TOTAL=1189;
+const CATS=[["Pentateuco",0,4],["Históricos (AT)",5,16],["Poéticos",17,21],["Profetas maiores",22,26],["Profetas menores",27,38],["Evangelhos",39,42],["Atos",43,43],["Cartas de Paulo",44,56],["Cartas gerais",57,64],["Apocalipse",65,65]];
+const TYPES=["Culto de domingo","Culto de domingo (manhã)","Culto de domingo (noite)","Culto de oração","Estudo bíblico","Escola Bíblica Dominical","Culto de jovens","Santa Ceia","Conferência / evento","Célula / pequeno grupo","Outro"];
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const MES3=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const SEM=["D","S","T","Q","Q","S","S"];
+
+// ---------- Utilidades ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pdate=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fdate=s=>{const d=pdate(s);return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=n=>n.toLocaleString('pt-BR');
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+const pChs=p=>{const n=BOOKS[p.b]?.[2]||1;const a=Math.min(Math.max(+p.c1||1,1),n);const z=Math.min(Math.max(+p.c2||a,a),n);return[a,z]};
+const pCount=p=>{const[a,z]=pChs(p);return z-a+1};
+const pLabel=p=>{if(!BOOKS[p.b])return '';const[a,z]=pChs(p);return BOOKS[p.b][0]+' '+a+(z>a?'–'+z:'')+(p.v?':'+p.v:'')};
+
+// ---------- Armazenamento ----------
+const KEYS=['readings','services','churches','prior'];
+const S={readings:[],services:[],churches:[],prior:[]};
+const LS='diarioBiblico.v1';
+try{const o=JSON.parse(localStorage.getItem(LS)||'{}');KEYS.forEach(k=>{if(Array.isArray(o[k]))S[k]=o[k]})}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Não foi possível salvar neste aparelho')}};
+function put(k,item){const a=S[k],i=a.findIndex(x=>x.id===item.id);item.updated=Date.now();if(i<0)a.push(item);else a[i]=item;saveLocal();renderAll()}
+function del(k,id){S[k]=S[k].filter(x=>x.id!==id);saveLocal();renderAll()}
+
+// ---------- Editor de passagens ----------
+const bookOpts='<optgroup label="Antigo Testamento">'+BOOKS.slice(0,39).map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('')+'</optgroup><optgroup label="Novo Testamento">'+BOOKS.slice(39).map((b,i)=>`<option value="${i+39}">${b[0]}</option>`).join('')+'</optgroup>';
+function pRow(p={}){
+ const d=document.createElement('div');d.className='prow';
+ d.innerHTML=`<select aria-label="Livro">${bookOpts}</select><input type="number" min="1" inputmode="numeric" aria-label="Capítulo" placeholder="Cap."><input type="number" min="1" inputmode="numeric" aria-label="Até o capítulo" placeholder="até"><input class="pv" aria-label="Versículos" placeholder="ex. 1-12"><button type="button" aria-label="Remover texto">✕</button>`;
+ const[s,c1,c2,v,x]=d.children;
+ s.value=p.b??(last.b??0);c1.value=p.c1??'';c2.value=p.c2??'';v.value=p.v??'';
+ const lim=()=>{const n=BOOKS[s.value][2];c1.max=n;c2.max=n;c1.placeholder='1–'+n};lim();s.onchange=lim;
+ x.onclick=()=>{const box=d.parentNode;d.remove();if(!box.children.length)box.append(pRow())};
+ return d;
+}
+const last={};
+function setPass(box,list){box.innerHTML='';(list&&list.length?list:[{}]).forEach(p=>box.append(pRow(p)))}
+function getPass(box){return[...box.children].map(r=>{const[s,c1,c2,v]=r.children;return{b:+s.value,c1:+c1.value||0,c2:+c2.value||0,v:v.value.trim()}}).filter(p=>p.c1>0).map(p=>{const[a,z]=pChs(p);return{b:p.b,c1:a,c2:z,v:p.v}})}
+
+// ---------- Leituras ----------
+let rEdit=null;
+function rReset(){rEdit=null;$('rForm').reset();$('rDate').value=today();setPass($('rPass'));$('rTitle').textContent='Registrar leitura';$('rSave').textContent='Salvar leitura';$('rCancel').hidden=true}
+$('rAdd').onclick=()=>{const rows=getPass($('rPass'));const l=rows[rows.length-1];const p=l?{b:l.b,c1:l.c2<BOOKS[l.b][2]?l.c2+1:''}:{};$('rPass').append(pRow(p))};
+$('rCancel').onclick=rReset;
+$('rForm').onsubmit=e=>{e.preventDefault();
+ const ps=getPass($('rPass'));if(!ps.length){toast('Informe ao menos um livro e capítulo');return}
+ const it={id:rEdit||uid(),date:$('rDate').value,passages:ps,obs:$('rObs').value.trim(),created:(S.readings.find(x=>x.id===rEdit)?.created)||Date.now()};
+ last.b=ps[ps.length-1].b;
+ put('readings',it);toast(rEdit?'Leitura atualizada':'Leitura registrada');rReset()};
+function rLoad(id){const r=S.readings.find(x=>x.id===id);if(!r)return;go('leituras');rEdit=id;$('rDate').value=r.date;setPass($('rPass'),r.passages);$('rObs').value=r.obs||'';$('rTitle').textContent='Editar leitura';$('rSave').textContent='Salvar alterações';$('rCancel').hidden=false;$('rForm').scrollIntoView({behavior:'smooth'})}
+
+function monthOpts(sel,arr){const ms=[...new Set(arr.map(x=>x.date.slice(0,7)))].sort().reverse();const cur=sel.value;sel.innerHTML='<option value="">Todos os meses</option>'+ms.map(m=>`<option value="${m}">${MESES[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');if(ms.includes(cur))sel.value=cur}
+function renderReadings(){
+ monthOpts($('rMonth'),S.readings);
+ const q=$('rSearch').value.trim().toLowerCase(),m=$('rMonth').value;
+ const rows=S.readings.filter(r=>(!m||r.date.startsWith(m))&&(!q||(r.passages.map(pLabel).join(' ')+' '+(r.obs||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ $('rList').innerHTML=rows.length?rows.slice(0,200).map(r=>{const ch=r.passages.reduce((s,p)=>s+pCount(p),0);return`<div class="item"><div class="meta"><span>${esc(fdate(r.date))}</span><span>${ch} capítulo${ch>1?'s':''}</span></div><h3>${r.passages.map(p=>esc(pLabel(p))).join(' · ')}</h3>${r.obs?`<p>${esc(r.obs)}</p>`:''}<div class="ops"><button class="link sm" data-e="r" data-id="${esc(r.id)}">Editar</button><button class="link sm" data-d="r" data-id="${esc(r.id)}">Excluir</button></div></div>`}).join(''):`<div class="empty">${S.readings.length?'Nenhuma leitura encontrada com esse filtro.':'Nenhuma leitura registrada ainda. Use o formulário ao lado para começar.'}</div>`;
+}
+$('rSearch').oninput=renderReadings;$('rMonth').onchange=renderReadings;
+
+// ---------- Leituras anteriores ----------
+function pYears(){const y=new Date().getFullYear(),ys=new Set([y,y-1,y-2]);S.prior.forEach(p=>ys.add(p.year));S.readings.forEach(r=>ys.add(+r.date.slice(0,4)));const sel=$('pYear'),cur=+sel.value||y;sel.innerHTML=[...ys].sort((a,b)=>b-a).map(v=>`<option value="${v}">${v}</option>`).join('');sel.value=cur}
+const pOf=()=>S.prior.filter(p=>p.year===+$('pYear').value);
+function renderPrior(){
+ pYears();const ps=pOf();
+ $('pBooks').innerHTML=BOOKS.map((b,i)=>{const mine=ps.filter(p=>p.b===i),full=mine.some(p=>p.c1===1&&p.c2===b[2]);const set=new Set();mine.forEach(p=>{for(let c=p.c1;c<=p.c2;c++)set.add(c)});return`<button type="button" data-pb="${i}" class="${full?'full':set.size?'part':''}" aria-pressed="${full}" title="${b[0]}">${b[1]}<small>${full?'inteiro':set.size?set.size+'/'+b[2]:b[2]+' cap'}</small></button>`}).join('');
+ const parts=ps.filter(p=>!(p.c1===1&&p.c2===BOOKS[p.b][2])).sort((a,b)=>a.b-b.b||a.c1-b.c1);
+ $('pList').innerHTML=parts.map(p=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px"><span>${esc(pLabel(p))}</span><button class="link sm" data-d="p" data-id="${esc(p.id)}">Remover</button></div>`).join('');
+}
+$('pYear').onchange=renderPrior;
+$('pBooks').onclick=e=>{const b=e.target.closest('button[data-pb]');if(!b)return;const i=+b.dataset.pb,y=+$('pYear').value,n=BOOKS[i][2];
+ const full=S.prior.filter(p=>p.year===y&&p.b===i&&p.c1===1&&p.c2===n);
+ if(full.length)full.forEach(p=>del('prior',p.id));
+ else{S.prior.filter(p=>p.year===y&&p.b===i).forEach(p=>del('prior',p.id));put('prior',{id:uid(),year:y,b:i,c1:1,c2:n})}};
+$('pAdd').onclick=()=>$('pPass').append(pRow());
+$('pSave').onclick=()=>{const ps=getPass($('pPass'));if(!ps.length){toast('Informe o livro e o capítulo');return}const y=+$('pYear').value;ps.forEach(p=>put('prior',{id:uid(),year:y,b:p.b,c1:p.c1,c2:p.c2}));setPass($('pPass'));toast('Leituras anteriores salvas')};
+
+// ---------- Igrejas ----------
+let cEdit=null;
+const church=id=>S.churches.find(c=>c.id===id);
+const myChurch=()=>S.churches.find(c=>c.member);
+function cReset(){cEdit=null;$('cForm').reset();$('cTitle').textContent='Cadastrar igreja';$('cSave').textContent='Salvar igreja';$('cCancel').hidden=true;if(!S.churches.length)$('cMember').checked=true}
+$('cCancel').onclick=cReset;
+$('cForm').onsubmit=e=>{e.preventDefault();
+ const it={id:cEdit||uid(),name:$('cName').value.trim(),denom:$('cDenom').value.trim(),city:$('cCity').value.trim(),pastor:$('cPastor').value.trim(),member:$('cMember').checked};
+ if(!it.name)return;
+ if(it.member)S.churches.filter(c=>c.member&&c.id!==it.id).forEach(c=>put('churches',{...c,member:false}));
+ put('churches',it);toast('Igreja salva');cReset()};
+function cLoad(id){const c=church(id);if(!c)return;cEdit=id;$('cName').value=c.name;$('cDenom').value=c.denom||'';$('cCity').value=c.city||'';$('cPastor').value=c.pastor||'';$('cMember').checked=!!c.member;$('cTitle').textContent='Editar igreja';$('cSave').textContent='Salvar alterações';$('cCancel').hidden=false;$('cForm').scrollIntoView({behavior:'smooth'})}
+function renderChurches(){
+ const rows=[...S.churches].sort((a,b)=>(b.member-a.member)||a.name.localeCompare(b.name));
+ $('cList').innerHTML=rows.length?rows.map(c=>{const n=S.services.filter(s=>s.churchId===c.id).length;return`<div class="item"><div class="meta">${c.member?'<span class="tag own">Minha igreja</span>':'<span class="tag">Visitada</span>'}${c.denom?`<span>${esc(c.denom)}</span>`:''}<span>${n} culto${n!==1?'s':''} registrado${n!==1?'s':''}</span></div><h3>${esc(c.name)}</h3><div class="meta">${c.city?`<span>${esc(c.city)}</span>`:''}${c.pastor?`<span>Pastor(a): ${esc(c.pastor)}</span>`:''}</div><div class="ops"><button class="link sm" data-e="c" data-id="${esc(c.id)}">Editar</button><button class="link sm" data-d="c" data-id="${esc(c.id)}">Excluir</button></div></div>`}).join(''):'<div class="empty">Cadastre a igreja da qual você é membro. Igrejas visitadas também podem ser cadastradas, ou informadas direto no registro do culto.</div>';
+ // select dos cultos
+ const sel=$('sChurch'),cur=sel.value;
+ sel.innerHTML=rows.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.member?' (minha igreja)':''}</option>`).join('')+'<option value="__other">Outra igreja (não cadastrada)</option>';
+ if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(!sEdit)sel.value=myChurch()?.id||(rows[0]?.id||'__other');
+ $('sOtherBox').hidden=sel.value!=='__other';
+}
+
+// ---------- Cultos ----------
+let sEdit=null;
+$('sType').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
+$('sChurch').onchange=()=>{const v=$('sChurch').value;$('sOtherBox').hidden=v!=='__other';const c=church(v);if(c&&c.city&&!$('sPlace').value)$('sPlace').value=c.city};
+function sReset(){sEdit=null;$('sForm').reset();$('sDate').value=today();const d=new Date().getDay();$('sType').value=d===0?TYPES[0]:TYPES[TYPES.length-1];setPass($('sPass'));$('sChurch').value=myChurch()?.id||($('sChurch').options[0]?.value||'__other');$('sOtherBox').hidden=$('sChurch').value!=='__other';$('sPlace').value=church($('sChurch').value)?.city||'';$('sTitle').textContent='Registrar culto';$('sSave').textContent='Salvar culto';$('sCancel').hidden=true}
+$('sAdd').onclick=()=>$('sPass').append(pRow());
+$('sCancel').onclick=sReset;
+$('sForm').onsubmit=e=>{e.preventDefault();
+ const cv=$('sChurch').value;
+ if(cv==='__other'&&!$('sOther').value.trim()){toast('Informe o nome da igreja visitada');$('sOther').focus();return}
+ const it={id:sEdit||uid(),date:$('sDate').value,type:$('sType').value,churchId:cv==='__other'?'':cv,otherName:cv==='__other'?$('sOther').value.trim():'',place:$('sPlace').value.trim(),preacher:$('sPreacher').value.trim(),theme:$('sTheme').value.trim(),passages:getPass($('sPass')),notes:$('sNotes').value.trim(),created:(S.services.find(x=>x.id===sEdit)?.created)||Date.now()};
+ put('services',it);toast(sEdit?'Culto atualizado':'Culto registrado');sReset()};
+function sLoad(id){const s=S.services.find(x=>x.id===id);if(!s)return;go('cultos');sEdit=id;$('sDate').value=s.date;$('sType').value=s.type;$('sChurch').value=s.churchId&&church(s.churchId)?s.churchId:'__other';$('sOtherBox').hidden=$('sChurch').value!=='__other';$('sOther').value=s.otherName||(s.churchId&&!church(s.churchId)?'(igreja excluída)':'');$('sPlace').value=s.place||'';$('sPreacher').value=s.preacher||'';$('sTheme').value=s.theme||'';setPass($('sPass'),s.passages);$('sNotes').value=s.notes||'';$('sTitle').textContent='Editar culto';$('sSave').textContent='Salvar alterações';$('sCancel').hidden=false;$('sForm').scrollIntoView({behavior:'smooth'})}
+const sChurchName=s=>s.churchId?(church(s.churchId)?.name||'Igreja excluída'):(s.otherName||'Outra igreja');
+const isOwn=s=>!!(s.churchId&&church(s.churchId)?.member);
+function renderServices(){
+ monthOpts($('sMonth'),S.services);
+ const q=$('sSearch').value.trim().toLowerCase(),m=$('sMonth').value;
+ const rows=S.services.filter(s=>(!m||s.date.startsWith(m))&&(!q||[s.theme,s.preacher,sChurchName(s),s.place,s.notes,s.type,(s.passages||[]).map(pLabel).join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ $('sList').innerHTML=rows.length?rows.slice(0,200).map(s=>`<div class="item"><div class="meta"><span>${esc(fdate(s.date))}</span><span>${esc(s.type)}</span></div><h3>${esc(s.theme||'Sem tema')}</h3><div class="meta"><span class="tag ${isOwn(s)?'own':''}">${esc(sChurchName(s))}</span>${s.place?`<span>${esc(s.place)}</span>`:''}${s.preacher?`<span>Pregador(a): ${esc(s.preacher)}</span>`:''}</div>${(s.passages||[]).length?`<div class="meta" style="margin-top:4px"><span>Texto: ${s.passages.map(p=>esc(pLabel(p))).join(' · ')}</span></div>`:''}${s.notes?`<p>${esc(s.notes)}</p>`:''}<div class="ops"><button class="link sm" data-e="s" data-id="${esc(s.id)}">Editar</button><button class="link sm" data-d="s" data-id="${esc(s.id)}">Excluir</button></div></div>`).join(''):`<div class="empty">${S.services.length?'Nenhum culto encontrado com esse filtro.':'Nenhum culto registrado ainda.'}</div>`;
+}
+$('sSearch').oninput=renderServices;$('sMonth').onchange=renderServices;
+
+// ---------- Editar / excluir ----------
+const KIND={p:['prior',null,'esta leitura anterior'],r:['readings',rLoad,'esta leitura'],s:['services',sLoad,'este culto'],c:['churches',cLoad,'esta igreja']};
+let pendingDel=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;
+ if(b.dataset.e){KIND[b.dataset.e][1](id)}
+ else if(b.dataset.d){const k=KIND[b.dataset.d];pendingDel=[k[0],id];$('dlgT').textContent='Excluir '+k[2]+'?';$('dlgM').textContent=b.dataset.d==='c'?'Os cultos registrados nesta igreja continuam salvos.':'Esta ação não pode ser desfeita.';try{$('dlg').showModal()}catch(err){}}
+});
+$('dlgOk').onclick=()=>{if(pendingDel&&pendingDel[0]==='__all'){KEYS.forEach(k=>S[k]=[]);saveLocal();rReset();cReset();sReset();renderAll();renderBackup();toast('Dados apagados')}else if(pendingDel){del(...pendingDel);toast('Excluído')}pendingDel=null;$('dlg').close()};
+$('dlgNo').onclick=()=>{pendingDel=null;$('dlg').close()};
+
+// ---------- Estatísticas ----------
+function stats(from,to){ // datas inclusivas YYYY-MM-DD
+ const rs=S.readings.filter(r=>r.date>=from&&r.date<=to);
+ const ss=S.services.filter(s=>s.date>=from&&s.date<=to);
+ const perBook=new Array(66).fill(0),uniq=BOOKS.map(()=>new Set()),perDay={},perMonth=new Array(12).fill(0);
+ let total=0,at=0,nt=0;
+ rs.forEach(r=>r.passages.forEach(p=>{const[a,z]=pChs(p);const n=z-a+1;total+=n;perBook[p.b]+=n;if(p.b<39)at+=n;else nt+=n;for(let c=a;c<=z;c++)uniq[p.b].add(c);perDay[r.date]=(perDay[r.date]||0)+n;perMonth[+r.date.slice(5,7)-1]+=n}));
+ let priorCh=0;
+ if(from.slice(5)==='01-01'&&to.slice(5)==='12-31'&&from.slice(0,4)===to.slice(0,4))S.prior.filter(x=>x.year===+from.slice(0,4)).forEach(p=>{const[a,z]=pChs(p);const n=z-a+1;priorCh+=n;total+=n;perBook[p.b]+=n;if(p.b<39)at+=n;else nt+=n;for(let c=a;c<=z;c++)uniq[p.b].add(c)});
+ const uniqCount=uniq.reduce((s,x)=>s+x.size,0);
+ const complete=uniq.map((x,i)=>x.size===BOOKS[i][2]?i:-1).filter(i=>i>=0);
+ const started=perBook.map((n,i)=>n?i:-1).filter(i=>i>=0);
+ const days=Object.keys(perDay).sort();
+ let best=0,run=0,prev=null;days.forEach(d=>{const t=pdate(d);run=prev&&(t-prev)/864e5<1.5?run+1:1;best=Math.max(best,run);prev=t});
+ const cats=CATS.map(([n,a,b])=>{let r=0,t=0;for(let i=a;i<=b;i++){r+=uniq[i].size;t+=BOOKS[i][2]}return{n,r,t}});
+ return{priorCh,rs,ss,perBook,uniq,uniqCount,complete,started,perDay,perMonth,days,best,total,at,nt,cats};
+}
+function curStreak(){const set=new Set(S.readings.map(r=>r.date));let d=new Date();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderHeader(){const y=new Date().getFullYear();const st=stats(y+'-01-01',y+'-12-31');$('kStreak').textContent=curStreak();$('kYear').textContent=fmt(st.total);$('kCov').textContent=pct(st.uniqCount,TOTAL).toLocaleString('pt-BR')+'%'}
+
+// ---------- Relatórios ----------
+const RP={mode:'m',y:new Date().getFullYear(),m:new Date().getMonth()};
+$('modeM').onclick=()=>{RP.mode='m';renderReport()};$('modeY').onclick=()=>{RP.mode='y';renderReport()};
+$('prev').onclick=()=>{if(RP.mode==='m'){if(--RP.m<0){RP.m=11;RP.y--}}else RP.y--;renderReport()};
+$('next').onclick=()=>{if(RP.mode==='m'){if(++RP.m>11){RP.m=0;RP.y++}}else RP.y++;renderReport()};
+let repText='';
+const kpi=(v,l,hi)=>`<div${hi?' class="hi"':''}><b>${v}</b><span>${l}</span></div>`;
+const hbars=(arr,cls='',max)=>{const mx=max||Math.max(1,...arr.map(x=>x[1]));return`<div class="bars">${arr.map(([l,v,t])=>`<div class="bar ${cls}"><span>${esc(l)}</span><span><i style="width:${v?Math.max(2,v/mx*100):0}%"></i></span><em>${esc(t??v)}</em></div>`).join('')}</div>`};
+const shade=n=>n?`color-mix(in srgb, var(--wine2) ${Math.min(100,30+n*15)}%, var(--sand))`:'';
+function svcBlock(st){
+ const own=st.ss.filter(isOwn).length,oth=st.ss.length-own;
+ const pr={},ch={},ty={};st.ss.forEach(s=>{if(s.preacher)pr[s.preacher]=(pr[s.preacher]||0)+1;const c=sChurchName(s);ch[c]=(ch[c]||0)+1;ty[s.type]=(ty[s.type]||0)+1});
+ const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const sb={};st.ss.forEach(s=>(s.passages||[]).forEach(p=>sb[BOOKS[p.b][0]]=(sb[BOOKS[p.b][0]]||0)+1));
+ return`<div class="rgrid"><div class="card"><h3>Cultos: sua igreja × outras</h3>${st.ss.length?`<div class="split"><i style="flex:${own||0.0001};background:var(--teal)">${own} na sua igreja</i><i style="flex:${oth||0.0001};background:var(--wine2)">${oth} em outras</i></div><h3 style="margin-top:18px">Igrejas</h3>${hbars(top(ch),'t')}<h3 style="margin-top:18px">Tipos de culto</h3>${hbars(top(ty),'t')}`:'<div class="empty">Nenhum culto neste período.</div>'}</div>
+ <div class="card"><h3>Pregadores</h3>${Object.keys(pr).length?hbars(top(pr)):'<div class="empty">Sem pregadores informados.</div>'}<h3 style="margin-top:18px">Livros mais pregados</h3>${Object.keys(sb).length?hbars(top(sb),'t'):'<div class="empty">Sem textos informados.</div>'}</div></div>
+ ${st.ss.length?`<div class="card" style="margin-bottom:24px"><h3>Mensagens ouvidas</h3><div class="list">${[...st.ss].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`<div class="item"><div class="meta"><span>${esc(fdate(s.date))}</span><span class="tag ${isOwn(s)?'own':''}">${esc(sChurchName(s))}</span>${s.preacher?`<span>${esc(s.preacher)}</span>`:''}</div><h3>${esc(s.theme||'Sem tema')}</h3>${(s.passages||[]).length?`<div class="meta">${s.passages.map(p=>esc(pLabel(p))).join(' · ')}</div>`:''}</div>`).join('')}</div></div>`:''}`;
+}
+function renderReport(){
+ $('modeM').classList.toggle('on',RP.mode==='m');$('modeY').classList.toggle('on',RP.mode==='y');
+ const y=RP.y;let html='';
+ if(RP.mode==='m'){
+  const m=RP.m,dim=new Date(y,m+1,0).getDate(),from=`${y}-${pad(m+1)}-01`,to=`${y}-${pad(m+1)}-${pad(dim)}`;
+  const st=stats(from,to);$('rpTitle').textContent=MESES[m][0].toUpperCase()+MESES[m].slice(1)+' de '+y;
+  const isCur=y===new Date().getFullYear()&&m===new Date().getMonth();const elapsed=isCur?new Date().getDate():dim;
+  const avg=st.days.length?(st.total/st.days.length):0;
+  html+=`<div class="kpis">${kpi(st.days.length+'/'+elapsed,'dias com leitura'+(isCur?' até hoje':''),1)}${kpi(fmt(st.total),'capítulos lidos')}${kpi(st.started.length,'livros diferentes')}${kpi(st.best,'maior sequência (dias)')}${kpi(avg.toLocaleString('pt-BR',{maximumFractionDigits:1}),'capítulos por dia de leitura')}${kpi(st.ss.length,'cultos assistidos')}</div>`;
+  const first=new Date(y,m,1).getDay();let cal=SEM.map(d=>`<span>${d}</span>`).join('')+'<div class="x"></div>'.repeat(first);
+  for(let d=1;d<=dim;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`,n=st.perDay[k]||0,sv=st.ss.some(s=>s.date===k);cal+=`<div style="${n?`background:${shade(n)};color:#fff`:''}${sv?';box-shadow:inset 0 0 0 2px var(--teal)':''}" title="${n} cap.">${d}${n?`<small>${n} cap</small>`:''}</div>`}
+  const bk=st.perBook.map((n,i)=>[BOOKS[i][0],n]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  html+=`<div class="rgrid"><div class="card"><h3>Calendário de leituras</h3><div class="cal">${cal}</div><div class="legend"><span><i style="background:${shade(1)}"></i>leitura (mais escuro = mais capítulos)</span><span><i style="box-shadow:inset 0 0 0 2px var(--teal)"></i>dia de culto</span></div></div>
+  <div class="card"><h3>Capítulos por livro</h3>${bk.length?hbars(bk):'<div class="empty">Nenhuma leitura neste mês.</div>'}${st.total?`<h3 style="margin-top:18px">Antigo × Novo Testamento</h3><div class="split"><i style="flex:${st.at||0.0001};background:var(--wine2)">AT ${st.at}</i><i style="flex:${st.nt||0.0001};background:var(--teal)">NT ${st.nt}</i></div>`:''}</div></div>`;
+  const obs=st.rs.filter(r=>r.obs).sort((a,b)=>a.date.localeCompare(b.date));
+  if(obs.length)html+=`<div class="card" style="margin-bottom:24px"><h3>Observações do mês</h3><div class="list">${obs.map(r=>`<div class="item"><div class="meta"><span>${esc(fdate(r.date))}</span><span>${r.passages.map(p=>esc(pLabel(p))).join(' · ')}</span></div><p>${esc(r.obs)}</p></div>`).join('')}</div></div>`;
+  html+=svcBlock(st);
+  repText=`Diário bíblico — ${MESES[m]} de ${y}\nDias com leitura: ${st.days.length}/${elapsed}\nCapítulos lidos: ${st.total} (AT ${st.at} · NT ${st.nt})\nLivros lidos: ${bk.map(b=>b[0]+' ('+b[1]+')').join(', ')||'—'}\nMaior sequência: ${st.best} dias\nCultos: ${st.ss.length}${st.ss.length?'\n'+[...st.ss].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`- ${s.date.split('-').reverse().join('/')} · ${sChurchName(s)} · ${s.theme}${s.preacher?' · '+s.preacher:''}`).join('\n'):''}`;
+ }else{
+  const st=stats(y+'-01-01',y+'-12-31');$('rpTitle').textContent='Ano de '+y;
+  const isCur=y===new Date().getFullYear();const start=new Date(y,0,1),end=isCur?new Date():new Date(y,11,31);const elapsed=Math.round((end-start)/864e5)+1;
+  const pace=st.days.length?(st.uniqCount-0)/elapsed:0;const left=TOTAL-st.uniqCount;
+  html+=`<div class="kpis">${kpi(pct(st.uniqCount,TOTAL).toLocaleString('pt-BR')+'%','da Bíblia coberta',1)}${kpi(fmt(st.total),'capítulos lidos (com repetições)')}${kpi(fmt(st.uniqCount)+' / '+fmt(TOTAL),'capítulos diferentes')}${kpi(st.complete.length,'livros lidos por completo')}${kpi(st.started.length,'livros iniciados')}${kpi(st.days.length,'dias com leitura')}${kpi(st.best,'maior sequência (dias)')}${kpi(st.ss.length,'cultos assistidos')}</div>${st.priorCh?`<p class="hint" style="margin:-16px 0 24px">Inclui ${fmt(st.priorCh)} capítulos marcados em “Leituras anteriores ao app”.</p>`:''}`;
+  const mx=Math.max(1,...st.perMonth);
+  html+=`<div class="rgrid"><div class="card"><h3>Capítulos por mês</h3><div class="vbars">${st.perMonth.map((n,i)=>`<div><b>${n||''}</b><i style="height:${n/mx*85}%"></i>${MES3[i]}</div>`).join('')}</div>
+  ${isCur&&left>0&&pace>0?`<p class="hint" style="font-size:15px">No ritmo atual (${pace.toLocaleString('pt-BR',{maximumFractionDigits:1})} capítulos novos por dia), você completaria a Bíblia em cerca de ${fmt(Math.ceil(left/pace))} dias. Para terminar até 31/12, seriam ${Math.ceil(left/Math.max(1,Math.round((new Date(y,11,31)-new Date())/864e5)+1))} capítulos por dia.</p>`:''}${st.uniqCount>=TOTAL?'<p><b>Parabéns: você leu a Bíblia inteira neste ano!</b></p>':''}</div>
+  <div class="card"><h3>Cobertura por seção</h3>${hbars(st.cats.map(c=>[c.n,c.r/c.t,Math.round(c.r/c.t*100)+'%']).map(x=>[x[0],x[1]*100,x[2]]),'',100)}${st.total?`<h3 style="margin-top:18px">Antigo × Novo Testamento</h3><div class="split"><i style="flex:${st.at||0.0001};background:var(--wine2)">AT ${fmt(st.at)}</i><i style="flex:${st.nt||0.0001};background:var(--teal)">NT ${fmt(st.nt)}</i></div>`:''}</div></div>`;
+  // heat
+  let heat='';const d0=new Date(y,0,1);for(let i=0;i<d0.getDay();i++)heat+='<i style="visibility:hidden"></i>';
+  for(let d=new Date(d0);d.getFullYear()===y;d.setDate(d.getDate()+1)){const n=st.perDay[ymd(d)]||0;heat+=`<i title="${ymd(d).split('-').reverse().join('/')}: ${n} cap." style="${n?'background:'+shade(n):''}"></i>`}
+  html+=`<div class="card" style="margin-bottom:24px"><h3>Dias de leitura no ano</h3><div class="scroll"><div class="heat">${heat}</div></div><div class="legend"><span>Cada quadrado é um dia; mais escuro = mais capítulos.</span></div></div>`;
+  html+=`<div class="card" style="margin-bottom:24px"><h3>Os 66 livros</h3><div class="books">${BOOKS.map((b,i)=>{const r=st.uniq[i].size,p=r/b[2];return`<div title="${b[0]}: ${r}/${b[2]} capítulos" style="${r?`background:color-mix(in srgb, var(--teal) ${Math.round(25+p*75)}%, var(--sand));color:${p>.4?'#fff':'inherit'}`:''}">${b[1]}<small>${r}/${b[2]}</small></div>`}).join('')}</div><div class="legend"><span><i style="background:var(--sand)"></i>não lido</span><span><i style="background:color-mix(in srgb, var(--teal) 45%, var(--sand))"></i>em andamento</span><span><i style="background:var(--teal)"></i>completo</span></div>
+  ${st.complete.length?`<p style="margin:14px 0 0"><b>Livros completos:</b> ${st.complete.map(i=>esc(BOOKS[i][0])).join(', ')}</p>`:''}</div>`;
+  const bk=st.perBook.map((n,i)=>[BOOKS[i][0],n]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(bk.length)html+=`<div class="rgrid"><div class="card"><h3>Livros mais lidos</h3>${hbars(bk)}</div><div class="card"><h3>Cultos por mês</h3>${(()=>{const pm=new Array(12).fill(0);st.ss.forEach(s=>pm[+s.date.slice(5,7)-1]++);const mx=Math.max(1,...pm);return`<div class="vbars">${pm.map((n,i)=>`<div><b>${n||''}</b><i style="height:${n/mx*85}%;background:var(--teal)"></i>${MES3[i]}</div>`).join('')}</div>`})()}</div></div>`;
+  html+=svcBlock(st);
+  repText=`Diário bíblico — ano de ${y}\nCobertura da Bíblia: ${pct(st.uniqCount,TOTAL)}% (${st.uniqCount}/${TOTAL} capítulos)\nCapítulos lidos: ${st.total} (AT ${st.at} · NT ${st.nt})\nLivros completos (${st.complete.length}): ${st.complete.map(i=>BOOKS[i][0]).join(', ')||'—'}\nLivros iniciados: ${st.started.length}${st.priorCh?`\nInclui ${st.priorCh} capítulos de leituras anteriores ao app`:''}\nDias com leitura: ${st.days.length}\nMaior sequência: ${st.best} dias\nCultos assistidos: ${st.ss.length} (${st.ss.filter(isOwn).length} na minha igreja)`;
+ }
+ $('report').innerHTML=html;
+}
+$('copyRep').onclick=async()=>{try{await navigator.clipboard.writeText(repText);toast('Resumo copiado')}catch(e){toast('Não foi possível copiar')}};
+
+// ---------- Navegação ----------
+const VIEWS=['leituras','cultos','igrejas','relatorios','dados'];
+function go(v){if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);show()}
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'leituras';VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='relatorios')renderReport();if(v==='dados')renderBackup()}
+addEventListener('hashchange',show);
+function renderAll(){renderChurches();renderReadings();renderPrior();renderServices();renderHeader();if($('v-relatorios').classList.contains('on'))renderReport()}
+
+// ---------- Rascunhos preservados em recarregamentos ----------
+const draft=()=>({r:{edit:rEdit,date:$('rDate').value,p:getPass($('rPass')),obs:$('rObs').value},s:{edit:sEdit,date:$('sDate').value,type:$('sType').value,ch:$('sChurch').value,other:$('sOther').value,place:$('sPlace').value,pre:$('sPreacher').value,theme:$('sTheme').value,p:getPass($('sPass')),notes:$('sNotes').value},rp:{...RP}});
+function start(d){
+ rReset();cReset();setPass($('pPass'));renderAll();sReset();
+ if(d&&d.r){rEdit=d.r.edit;$('rDate').value=d.r.date||today();setPass($('rPass'),d.r.p);$('rObs').value=d.r.obs||'';if(rEdit){$('rTitle').textContent='Editar leitura';$('rSave').textContent='Salvar alterações';$('rCancel').hidden=false}}
+ if(d&&d.s){sEdit=d.s.edit;$('sDate').value=d.s.date||today();$('sType').value=d.s.type;if([...$('sChurch').options].some(o=>o.value===d.s.ch))$('sChurch').value=d.s.ch;$('sOtherBox').hidden=$('sChurch').value!=='__other';$('sOther').value=d.s.other||'';$('sPlace').value=d.s.place||'';$('sPreacher').value=d.s.pre||'';$('sTheme').value=d.s.theme||'';setPass($('sPass'),d.s.p);$('sNotes').value=d.s.notes||'';if(sEdit){$('sTitle').textContent='Editar culto';$('sSave').textContent='Salvar alterações';$('sCancel').hidden=false}}
+ if(d&&d.rp)Object.assign(RP,d.rp);
+ show();
+ addEventListener('pagehide',()=>{try{sessionStorage.setItem(LS+'.draft',JSON.stringify(draft()))}catch(e){}});
+}
+let d0={};try{d0=JSON.parse(sessionStorage.getItem(LS+'.draft')||'{}')}catch(e){}
+start(d0);
+
+// ---------- Backup ----------
+const META=LS+'.meta';
+const meta=()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return{}}};
+const setMeta=o=>{try{localStorage.setItem(META,JSON.stringify({...meta(),...o}))}catch(e){}};
+function renderBackup(){
+ const m=meta(),n=S.readings.length+S.services.length+S.churches.length;
+ const days=m.lastBackup?Math.floor((Date.now()-m.lastBackup)/864e5):null;
+ $('bkWarn').textContent=m.lastBackup?`Último backup: ${new Date(m.lastBackup).toLocaleDateString('pt-BR')} (${days===0?'hoje':days+' dia'+(days>1?'s':'')+' atrás'}).`:'Você ainda não fez nenhum backup.';
+ $('bkInfo').textContent=`${S.readings.length} leituras · ${S.prior.length} leituras anteriores · ${S.services.length} cultos · ${S.churches.length} igrejas guardados neste aparelho.`;
+ $('bkShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}));
+ $('bkExport').disabled=!n;
+}
+function backupFile(){const name='diario-biblico-backup-'+today()+'.json';return new File([JSON.stringify({app:'diario-biblico',version:1,exported:new Date().toISOString(),...S},null,1)],name,{type:'application/json'})}
+$('bkExport').onclick=()=>{const f=backupFile(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);setMeta({lastBackup:Date.now()});renderBackup();toast('Backup baixado')};
+$('bkShare').onclick=async()=>{try{await navigator.share({files:[backupFile()],title:'Backup do Diário bíblico'});setMeta({lastBackup:Date.now()});renderBackup()}catch(e){}};
+$('bkImport').onclick=async()=>{
+ const f=$('bkFile').files[0];if(!f){toast('Escolha um arquivo de backup');return}
+ let o;try{o=JSON.parse(await f.text())}catch(e){toast('Arquivo inválido');return}
+ if(o&&!Array.isArray(o.prior))o.prior=[];if(!o||o.app!=='diario-biblico'||!KEYS.every(k=>Array.isArray(o[k]))){toast('Este arquivo não é um backup do Diário bíblico');return}
+ const ok=x=>x&&typeof x.id==='string';
+ if($('bkMode').value==='replace'){KEYS.forEach(k=>S[k]=o[k].filter(ok))}
+ else KEYS.forEach(k=>{const m=new Map(S[k].map(x=>[x.id,x]));o[k].filter(ok).forEach(x=>{const c=m.get(x.id);if(!c||(x.updated||0)>=(c.updated||0))m.set(x.id,x)});S[k]=[...m.values()]});
+ if(S.churches.filter(c=>c.member).length>1){let first=true;S.churches.forEach(c=>{if(c.member){if(!first)c.member=false;first=false}})}
+ saveLocal();renderAll();renderBackup();$('bkFile').value='';toast('Backup restaurado')};
+let wipeArm=0;
+$('bkWipe').onclick=()=>{pendingDel=['__all'];$('dlgT').textContent='Apagar todos os dados?';$('dlgM').textContent='Todas as leituras, cultos e igrejas deste aparelho serão apagados. Faça um backup antes, se quiser guardá-los.';$('dlgOk').textContent='Apagar tudo';$('dlg').showModal()};
+$('dlg').addEventListener('close',()=>{$('dlgOk').textContent='Excluir'});
+
+// ---------- Instalação e funcionamento offline ----------
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').hidden=true};
+addEventListener('appinstalled',()=>{$('install').hidden=true;toast('App instalado')});
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+navigator.storage?.persist?.().catch(()=>{});
+$('sync').textContent='· dados guardados só neste aparelho';
+}
+</script>
+</body>
+</html>
