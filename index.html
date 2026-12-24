@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6b1d2a">
+<meta name="theme-color" content="#1e2f5e">
 <meta name="description" content="Registre suas leituras bíblicas diárias e as mensagens dos cultos. Seus dados ficam só no seu aparelho.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Diário bíblico</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#140c0e);--ink:light-dark(#21161a,#f3eaec);--mute:light-dark(#6d5f63,#b9a9ad);
@@ -144,26 +144,76 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Visual Amanhecer ---------- */
+:root{--bg:light-dark(#f4f6fb,#0e1328);--ink:light-dark(#1c2440,#eef1ff);--mute:light-dark(#5f6987,#a9b1d0);--wine:#1e2f5e;--wine2:light-dark(#3d5a9e,#86a2e6);--sand:light-dark(#eaeef8,#1d2649);--line:light-dark(#dfe4f0,#2a3359);--teal:light-dark(#c47a2a,#f0b46a);--card:light-dark(#ffffff,#161d3b);--sh:0 10px 30px light-dark(rgba(30,47,94,.10),rgba(0,0,0,.35))}
+h1,h2,h3,.kpis b,.rbar h2{font-family:Manrope,Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+header{background:linear-gradient(160deg,#16244d 0%,#2f4c8f 58%,#c98a4e 140%);position:relative;overflow:hidden}
+.sunrise{position:absolute;right:-10px;bottom:0;width:min(560px,85%);height:auto;pointer-events:none}
+.top{position:relative;padding-top:26px;padding-bottom:20px;align-items:center}
+.hello{margin:0;font-size:15px;opacity:.9}.top h1{font-size:clamp(30px,5vw,44px)}.date{margin:2px 0 0!important;opacity:.85;font-size:14px}
+.date::first-letter{text-transform:uppercase}#sync{display:block;margin-top:3px;font-size:12px;opacity:.75}@media(max-width:760px){.ring{width:96px;height:96px}}
+nav{position:relative}nav a{display:flex;align-items:center;gap:8px}nav a svg{width:20px;height:20px;flex:none}
+nav a.on{color:var(--wine2)!important}
+.card{border:0;border-radius:20px;box-shadow:var(--sh)}.form{background:var(--card)}
+.item{border:0;border-radius:16px;box-shadow:var(--sh)}
+button{border-radius:12px}button.pri{background:linear-gradient(135deg,#2f4c8f,#4a68ad);border:0;color:#fff}
+input,select,textarea{border-radius:12px;background:light-dark(#f7f8fc,#10172f)}
+.hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin:0 0 24px}
+.ringcard{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.ringcard>div:not(.chips){flex:1 1 150px}.ring{flex:none}.ring circle{fill:none;stroke-width:9}.ring .bgc{stroke:var(--sand)}
+.ring .arc{stroke:url(#gold);stroke-linecap:round;transition:stroke-dasharray 1.2s ease}
+.rt{font:800 19px Manrope,Inter,sans-serif;fill:var(--ink)}
+.ringcard b{font:800 20px/1.2 Manrope,Inter,sans-serif;display:block}.ringcard .sub{color:var(--mute);font-size:14px}
+.chips{display:flex;gap:8px;flex:1 1 100%}.chips div{flex:1 1 0}
+.chips div{background:var(--sand);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--mute)}
+.chips strong{display:block;font:800 18px/1.1 Manrope,Inter,sans-serif;color:var(--ink)}
+.chips .gold{background:light-dark(#fff3e2,#3a2a12)}.chips .gold strong{color:light-dark(#9a5a14,#f0b46a)}
+.todaycard{background:linear-gradient(150deg,#1e2f5e,#3d5a9e 70%,#7c6a8e 120%);color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.todaycard span{opacity:.85;font-size:14px}.todaycard em{font:800 19px/1.3 Manrope,Inter,sans-serif;margin-top:4px;font-style:normal}
+.todaycard small{opacity:.85;margin-top:6px;font-size:14px}
+.todaycard svg{position:absolute;right:-8px;top:-8px;opacity:.25}
+main{padding-top:22px}
+.kpis{border:0;border-radius:20px;background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.kpis div.hi{background:linear-gradient(150deg,#1e2f5e,#3d5a9e)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.view.on .card,section.view.on .kpis{animation:up .45s ease both}
+@media(max-width:760px){
+ .hero{grid-template-columns:minmax(0,1fr)}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);box-shadow:0 -4px 24px rgba(0,0,0,.12);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0;overflow:visible}
+ nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;border-radius:12px;color:var(--mute);opacity:1;flex:1;font-weight:600}
+ nav a.on{background:light-dark(#eef2fb,#1f2850)}
+ body{padding-bottom:86px}.top{padding-bottom:22px}
+ .toast{bottom:96px}#instMsg{bottom:92px!important}
+}
+@media (prefers-reduced-motion:reduce){section.view.on .card,section.view.on .kpis{animation:none}.ring .arc{transition:none}}
 </style>
 </head>
 <body>
 <header>
+ <svg class="sunrise" viewBox="0 0 560 210" aria-hidden="true"><defs><radialGradient id="sg"><stop offset="0" stop-color="#ffe3a3"/><stop offset="1" stop-color="#ffc76b" stop-opacity="0"/></radialGradient></defs><circle cx="390" cy="205" r="170" fill="url(#sg)" opacity=".5"/><circle cx="390" cy="205" r="58" fill="#ffd58a"/><g stroke="#ffe2a8" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M390 122V96M328 146l-17-17M452 146l17-17M304 200h-26M476 200h26"/></g><path d="M0 210 L130 150 L205 182 L300 128 L390 178 L470 138 L560 184 V210Z" fill="#16244d" opacity=".5"/><path d="M0 210 L95 180 L210 200 L325 168 L440 196 L560 176 V210Z" fill="#111c40" opacity=".55"/></svg>
  <div class="wrap top">
-  <div><h1>Diário bíblico</h1><p>Leituras diárias, mensagens dos cultos e relatórios <span class="sync" id="sync"></span></p><button id="install" hidden>Instalar app</button></div>
-  <div class="streak"><div><b id="kStreak">0</b><span>dias seguidos</span></div><div><b id="kYear">0</b><span>capítulos no ano</span></div><div><b id="kCov">0%</b><span>da Bíblia no ano</span></div></div>
+  <div><p class="hello" id="hello">Bom dia!</p><h1>Diário bíblico</h1><p class="date"><span id="todayTxt"></span> <span class="sync" id="sync"></span></p><button id="install" hidden>Instalar app</button></div>
  </div>
  <div class="wrap"><nav id="nav">
-  <a href="#leituras" data-v="leituras">Leituras</a>
-  <a href="#cultos" data-v="cultos">Cultos</a>
-  <a href="#igrejas" data-v="igrejas">Igrejas</a>
-  <a href="#relatorios" data-v="relatorios">Relatórios</a>
-  <a href="#dados" data-v="dados">Backup</a>
+  <a href="#leituras" data-v="leituras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Leituras</span></a>
+  <a href="#cultos" data-v="cultos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M10 4h4"/><path d="M5 21V11l7-5 7 5v10"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg><span>Cultos</span></a>
+  <a href="#igrejas" data-v="igrejas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Igrejas</span></a>
+  <a href="#relatorios" data-v="relatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Relatórios</span></a>
+  <a href="#dados" data-v="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 16v4h16v-4"/></svg><span>Backup</span></a>
  </nav></div>
 </header>
 
 <main class="wrap">
 <!-- LEITURAS -->
 <section class="view" id="v-leituras">
+ <div class="hero">
+  <div class="card ringcard">
+   <svg class="ring" width="116" height="116" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c97f"/><stop offset="1" stop-color="#d9893a"/></linearGradient></defs><circle class="bgc" cx="50" cy="50" r="40"/><circle class="arc" id="ringArc" cx="50" cy="50" r="40" stroke-dasharray="0 252" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" class="rt" id="kCov">0%</text></svg>
+   <div><b><span id="kCovT">0%</span> da Bíblia</b><span class="sub" id="kUniq"></span></div>
+    <div class="chips"><div class="gold"><strong id="kStreak">0</strong>dias seguidos</div><div><strong id="kYear">0</strong>capítulos no ano</div><div><strong id="kBooks">0</strong>livros completos</div></div>
+  </div>
+  <div class="card todaycard"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" aria-hidden="true"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg><span>Leitura de hoje</span><em id="kToday">Ainda não registrada</em><small id="kTodayS">Registre o que você leu hoje.</small></div>
+ </div>
  <div class="grid2">
   <form class="card form" id="rForm">
    <h2 id="rTitle">Registrar leitura</h2>
@@ -470,7 +520,11 @@ function stats(from,to){ // datas inclusivas YYYY-MM-DD
  return{priorCh,rs,ss,perBook,uniq,uniqCount,complete,started,perDay,perMonth,days,best,total,at,nt,cats};
 }
 function curStreak(){const set=new Set(S.readings.map(r=>r.date));let d=new Date();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
-function renderHeader(){const y=new Date().getFullYear();const st=stats(y+'-01-01',y+'-12-31');$('kStreak').textContent=curStreak();$('kYear').textContent=fmt(st.total);$('kCov').textContent=pct(st.uniqCount,TOTAL).toLocaleString('pt-BR')+'%'}
+function renderHeader(){const now=new Date(),y=now.getFullYear();const st=stats(y+'-01-01',y+'-12-31');const p=pct(st.uniqCount,TOTAL);
+ $('kStreak').textContent=curStreak();$('kYear').textContent=fmt(st.total);$('kCov').textContent=Math.round(p)+'%';$('kCovT').textContent=p.toLocaleString('pt-BR')+'%';$('kUniq').textContent=fmt(st.uniqCount)+' de 1.189 capítulos em '+y;$('kBooks').textContent=st.complete.length;
+ requestAnimationFrame(()=>$('ringArc').style.strokeDasharray=(p/100*251.3).toFixed(1)+' 252');
+ const h=now.getHours();$('hello').textContent=h<12?'Bom dia!':h<18?'Boa tarde!':'Boa noite!';$('todayTxt').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ const tr=S.readings.filter(r=>r.date===today());$('kToday').textContent=tr.length?tr.flatMap(r=>r.passages.map(pLabel)).join(' · '):'Ainda não registrada';$('kTodayS').textContent=tr.length?'Que bom! Continue firme.':'Registre o que você leu hoje.'}
 
 // ---------- Relatórios ----------
 const RP={mode:'m',y:new Date().getFullYear(),m:new Date().getMonth()};
@@ -590,7 +644,7 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('ins
 $('instOk').onclick=()=>{$('instMsg').hidden=true};
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 navigator.storage?.persist?.().catch(()=>{});
-$('sync').textContent='· dados guardados só neste aparelho';
+$('sync').textContent='dados guardados só neste aparelho';
 }
 </script>
 </body>
