@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Diário bíblico",
   "short_name": "Diário bíblico",
   "description": "Registre suas leituras bíblicas diárias e as mensagens dos cultos. Seus dados ficam só no seu aparelho.",
@@ -10,8 +11,21 @@
   "background_color": "#ffffff",
   "theme_color": "#6b1d2a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

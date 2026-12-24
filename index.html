@@ -112,7 +112,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .books button{border:0;border-radius:8px;padding:6px 2px;min-height:44px;font-size:13px;font-weight:600;background:var(--sand);line-height:1.2;color:inherit}
 .books button small{display:block;font-weight:400;font-size:11px;opacity:.85}
 .books button.full{background:var(--teal);color:#fff}.books button.part{background:color-mix(in srgb,var(--teal) 40%,var(--sand))}
-#pCard{margin-top:28px}#pCard>p{margin:0 0 6px;color:var(--mute)}
+#pCard{margin-top:28px;border-top:1px solid var(--line)}#pCard .card>p{margin:0 0 6px;color:var(--mute)}#pCard summary{cursor:pointer;color:var(--mute);font-size:15px;padding:12px 0;min-height:44px}#pCard summary b{color:var(--teal);font-weight:600}#pCard[open] summary{margin-bottom:8px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 dialog{border:0;border-radius:14px;padding:22px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px)}
@@ -125,6 +125,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .bk p{margin:0 0 12px}.warn{background:var(--sand);border-radius:10px;padding:12px 14px;font-size:15px}
 .danger{color:#b3261e;border-color:#b3261e}
 .steps{margin:0;padding-left:20px}.steps li{margin-bottom:6px}
+.ponly{display:none}
+@media print{
+ @page{margin:12mm}
+ :root{color-scheme:light!important}
+ body{background:#fff;color:#000;font-size:13px}
+ header,nav,.toast,dialog,.rbar button,.rbar .seg,#v-leituras,#v-cultos,#v-igrejas,#v-dados{display:none!important}
+ #v-relatorios{display:block!important}
+ main{padding:0}.wrap{max-width:none;padding:0}
+ .ponly{display:block!important;margin:-14px 0 16px;color:#555}
+ .rbar{margin-bottom:6px}
+ .card{border-color:#ccc;padding:14px}
+ .item,.rgrid .card,.kpis,.bar{break-inside:avoid}
+ .rgrid{grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+ .kpis b{font-size:26px}
+ .heat{grid-template-rows:repeat(7,9px);grid-auto-columns:9px;gap:2px}
+ .scroll{overflow:visible}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -164,8 +182,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
    <div class="list" id="rList"></div>
   </div>
  </div>
- <div class="card" id="pCard">
-  <div class="lhead"><h2>Leituras anteriores ao app</h2><select id="pYear" aria-label="Ano das leituras anteriores"></select></div>
+ <details id="pCard">
+  <summary>Já leu partes da Bíblia antes de usar o app? <b>Marcar leituras anteriores</b> <span id="pSum"></span></summary>
+  <div class="card">
+  <div class="lhead"><h2 style="font-size:20px">Leituras anteriores ao app</h2><select id="pYear" aria-label="Ano das leituras anteriores"></select></div>
   <p>Já tinha lido partes da Bíblia neste ano antes de começar a usar o app? Marque aqui para que a porcentagem lida e os livros completos fiquem corretos. Essas leituras entram no relatório anual, mas não no calendário, nos meses nem na sequência de dias.</p>
   <label>Livros lidos por inteiro <span class="hint">· toque para marcar ou desmarcar</span></label>
   <div class="books" id="pBooks"></div>
@@ -176,6 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="actions" style="margin-top:4px"><button type="button" class="sm" id="pAdd">+ Outra parte</button><button type="button" class="pri" id="pSave">Salvar partes</button></div>
   <div class="list" id="pList" style="margin-top:14px"></div>
  </div>
+ </details>
 </section>
 
 <!-- CULTOS -->
@@ -245,9 +266,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <button id="prev" aria-label="Período anterior">‹</button>
   <h2 id="rpTitle"></h2>
   <button id="next" aria-label="Próximo período">›</button>
-  <button id="copyRep">Copiar resumo</button>
+  <button id="copyRep">Copiar resumo</button><button id="printRep" class="pri">Imprimir / PDF</button>
  </div>
- <div id="report"></div>
+ <p class="ponly" id="pInfo"></p><div id="report"></div>
 </section>
 <!-- BACKUP -->
 <section class="view" id="v-dados">
@@ -273,6 +294,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <li><b>Android (Chrome):</b> toque no botão “Instalar app” no topo, ou no menu ⋮ → “Instalar app”.</li>
     <li><b>iPhone (Safari):</b> toque em Compartilhar → “Adicionar à Tela de Início”.</li>
    </ol>
+   <p class="hint">No Android, o app instalado vai para a <b>lista de apps</b> (a gaveta de aplicativos). Se o ícone não aparecer na tela inicial, abra a lista de apps, segure o ícone do Diário bíblico e arraste para a tela inicial. Em celulares Samsung, isso pode ser automático: Configurações da tela inicial → “Adicionar novos apps à tela inicial”.</p>
    <h2 style="margin-top:28px;font-size:20px">Apagar dados</h2>
    <p class="hint">Remove todas as leituras, cultos e igrejas deste aparelho.</p>
    <button class="danger" id="bkWipe">Apagar todos os dados</button>
@@ -283,6 +305,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <dialog id="dlg"><h3 id="dlgT" style="font-size:20px">Excluir?</h3><p id="dlgM"></p><div class="actions"><button class="pri" id="dlgOk">Excluir</button><button id="dlgNo">Cancelar</button></div></dialog>
 <div class="toast" id="toast"></div>
+<div id="instMsg" class="card" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:10;max-width:480px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.25)"><b>App instalado!</b><p style="margin:6px 0 10px">Ele está na sua lista de apps como <b>Diário bíblico</b>. Se o ícone não apareceu na tela inicial, abra a lista de apps, segure o ícone e arraste para a tela inicial.</p><button class="pri" id="instOk">Entendi</button></div>
 
 <script>
 {
@@ -361,7 +384,7 @@ $('rSearch').oninput=renderReadings;$('rMonth').onchange=renderReadings;
 function pYears(){const y=new Date().getFullYear(),ys=new Set([y,y-1,y-2]);S.prior.forEach(p=>ys.add(p.year));S.readings.forEach(r=>ys.add(+r.date.slice(0,4)));const sel=$('pYear'),cur=+sel.value||y;sel.innerHTML=[...ys].sort((a,b)=>b-a).map(v=>`<option value="${v}">${v}</option>`).join('');sel.value=cur}
 const pOf=()=>S.prior.filter(p=>p.year===+$('pYear').value);
 function renderPrior(){
- pYears();const ps=pOf();
+ pYears();const ps=pOf();{const u=new Set();ps.forEach(p=>{for(let c=p.c1;c<=p.c2;c++)u.add(p.b*1000+c)});$('pSum').textContent=u.size?`· ${fmt(u.size)} capítulos marcados em ${$('pYear').value}`:''}
  $('pBooks').innerHTML=BOOKS.map((b,i)=>{const mine=ps.filter(p=>p.b===i),full=mine.some(p=>p.c1===1&&p.c2===b[2]);const set=new Set();mine.forEach(p=>{for(let c=p.c1;c<=p.c2;c++)set.add(c)});return`<button type="button" data-pb="${i}" class="${full?'full':set.size?'part':''}" aria-pressed="${full}" title="${b[0]}">${b[1]}<small>${full?'inteiro':set.size?set.size+'/'+b[2]:b[2]+' cap'}</small></button>`}).join('');
  const parts=ps.filter(p=>!(p.c1===1&&p.c2===BOOKS[p.b][2])).sort((a,b)=>a.b-b.b||a.c1-b.c1);
  $('pList').innerHTML=parts.map(p=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px"><span>${esc(pLabel(p))}</span><button class="link sm" data-d="p" data-id="${esc(p.id)}">Remover</button></div>`).join('');
@@ -481,8 +504,8 @@ function renderReport(){
   const bk=st.perBook.map((n,i)=>[BOOKS[i][0],n]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   html+=`<div class="rgrid"><div class="card"><h3>Calendário de leituras</h3><div class="cal">${cal}</div><div class="legend"><span><i style="background:${shade(1)}"></i>leitura (mais escuro = mais capítulos)</span><span><i style="box-shadow:inset 0 0 0 2px var(--teal)"></i>dia de culto</span></div></div>
   <div class="card"><h3>Capítulos por livro</h3>${bk.length?hbars(bk):'<div class="empty">Nenhuma leitura neste mês.</div>'}${st.total?`<h3 style="margin-top:18px">Antigo × Novo Testamento</h3><div class="split"><i style="flex:${st.at||0.0001};background:var(--wine2)">AT ${st.at}</i><i style="flex:${st.nt||0.0001};background:var(--teal)">NT ${st.nt}</i></div>`:''}</div></div>`;
-  const obs=st.rs.filter(r=>r.obs).sort((a,b)=>a.date.localeCompare(b.date));
-  if(obs.length)html+=`<div class="card" style="margin-bottom:24px"><h3>Observações do mês</h3><div class="list">${obs.map(r=>`<div class="item"><div class="meta"><span>${esc(fdate(r.date))}</span><span>${r.passages.map(p=>esc(pLabel(p))).join(' · ')}</span></div><p>${esc(r.obs)}</p></div>`).join('')}</div></div>`;
+  const obs=[...st.rs].sort((a,b)=>a.date.localeCompare(b.date));
+  if(obs.length)html+=`<div class="card" style="margin-bottom:24px"><h3>Leituras do mês</h3><div class="list">${obs.map(r=>`<div class="item"><div class="meta"><span>${esc(fdate(r.date))}</span><span>${r.passages.map(p=>esc(pLabel(p))).join(' · ')}</span></div>${r.obs?`<p>${esc(r.obs)}</p>`:''}</div>`).join('')}</div></div>`;
   html+=svcBlock(st);
   repText=`Diário bíblico — ${MESES[m]} de ${y}\nDias com leitura: ${st.days.length}/${elapsed}\nCapítulos lidos: ${st.total} (AT ${st.at} · NT ${st.nt})\nLivros lidos: ${bk.map(b=>b[0]+' ('+b[1]+')').join(', ')||'—'}\nMaior sequência: ${st.best} dias\nCultos: ${st.ss.length}${st.ss.length?'\n'+[...st.ss].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`- ${s.date.split('-').reverse().join('/')} · ${sChurchName(s)} · ${s.theme}${s.preacher?' · '+s.preacher:''}`).join('\n'):''}`;
  }else{
@@ -507,6 +530,7 @@ function renderReport(){
  }
  $('report').innerHTML=html;
 }
+$('printRep').onclick=()=>{$('pInfo').textContent='Diário bíblico · relatório gerado em '+new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});const t=document.title;document.title='Diário bíblico - '+$('rpTitle').textContent;try{window.print()}catch(e){toast('Impressão não disponível neste aparelho')}setTimeout(()=>document.title=t,1500)};
 $('copyRep').onclick=async()=>{try{await navigator.clipboard.writeText(repText);toast('Resumo copiado')}catch(e){toast('Não foi possível copiar')}};
 
 // ---------- Navegação ----------
@@ -561,7 +585,9 @@ $('dlg').addEventListener('close',()=>{$('dlgOk').textContent='Excluir'});
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').hidden=true};
-addEventListener('appinstalled',()=>{$('install').hidden=true;toast('App instalado')});
+addEventListener('appinstalled',()=>{$('install').hidden=true;$('instMsg').hidden=false});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('install').hidden=true;
+$('instOk').onclick=()=>{$('instMsg').hidden=true};
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 navigator.storage?.persist?.().catch(()=>{});
 $('sync').textContent='· dados guardados só neste aparelho';
